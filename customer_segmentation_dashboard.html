@@ -1,0 +1,184 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Customer Segmentation Dashboard</title>
+    <meta charset="utf-8">
+
+    <link rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/gridstack@10.3.1/dist/gridstack.min.css">
+
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gridstack@10.3.1/dist/gridstack-all.js"></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f6fb;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #172554;
+            text-align: center;
+        }
+
+        .grid-stack-item-content {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+            padding: 12px;
+            overflow: hidden;
+        }
+
+        .kpi {
+            text-align: center;
+            padding: 15px;
+        }
+
+        .kpi h3 {
+            color: #64748b;
+            font-size: 15px;
+        }
+
+        .kpi p {
+            color: #172554;
+            font-size: 30px;
+            font-weight: bold;
+        }
+
+        .chart {
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>Customer Segmentation Dashboard</h1>
+
+<div class="grid-stack">
+
+    <div class="grid-stack-item" gs-w="3" gs-h="1">
+        <div class="grid-stack-item-content kpi">
+            <h3>Total Customers</h3>
+            <p id="total"></p>
+        </div>
+    </div>
+
+    <div class="grid-stack-item" gs-w="3" gs-h="1">
+        <div class="grid-stack-item-content kpi">
+            <h3>High-Value Customers</h3>
+            <p id="high"></p>
+        </div>
+    </div>
+
+    <div class="grid-stack-item" gs-w="3" gs-h="1">
+        <div class="grid-stack-item-content kpi">
+            <h3>Low-Engagement Customers</h3>
+            <p id="low"></p>
+        </div>
+    </div>
+
+    <div class="grid-stack-item" gs-w="3" gs-h="1">
+        <div class="grid-stack-item-content kpi">
+            <h3>Average Customer Spending</h3>
+            <p id="average"></p>
+        </div>
+    </div>
+
+    <div class="grid-stack-item" gs-w="6" gs-h="3">
+        <div class="grid-stack-item-content">
+            <div id="donut" class="chart"></div>
+        </div>
+    </div>
+
+    <div class="grid-stack-item" gs-w="6" gs-h="3">
+        <div class="grid-stack-item-content">
+            <div id="bar" class="chart"></div>
+        </div>
+    </div>
+
+    <div class="grid-stack-item" gs-w="4" gs-h="3">
+        <div class="grid-stack-item-content">
+            <div id="recency" class="chart"></div>
+        </div>
+    </div>
+
+    <div class="grid-stack-item" gs-w="4" gs-h="3">
+        <div class="grid-stack-item-content">
+            <div id="frequency" class="chart"></div>
+        </div>
+    </div>
+
+    <div class="grid-stack-item" gs-w="4" gs-h="3">
+        <div class="grid-stack-item-content">
+            <div id="monetary" class="chart"></div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+const d = {"labels": ["Low-Engagement Customers", "High-Value Active Customers"], "counts": [2672, 1666], "recency": [25.89, 134.09], "frequency": [8.44, 1.67], "monetary": [4539.6, 495.59], "total": 4338, "average": 2048.69};
+
+document.getElementById("total").innerText = d.total.toLocaleString();
+document.getElementById("high").innerText = d.counts[1].toLocaleString();
+document.getElementById("low").innerText = d.counts[0].toLocaleString();
+document.getElementById("average").innerText = d.average.toLocaleString();
+
+const layout = {
+    autosize: true,
+    paper_bgcolor: "white",
+    plot_bgcolor: "white",
+    margin: {t: 50, b: 35, l: 45, r: 20}
+};
+
+Plotly.newPlot("donut", [{
+    labels: d.labels,
+    values: d.counts,
+    type: "pie",
+    hole: 0.55,
+    textinfo: "label+percent"
+}], {...layout, title: "Customer Segment Distribution"}, {responsive: true});
+
+Plotly.newPlot("bar", [{
+    x: d.labels,
+    y: d.counts,
+    type: "bar",
+    text: d.counts,
+    textposition: "auto"
+}], {...layout, title: "Customer Count by Segment"}, {responsive: true});
+
+function makeChart(id, title, values) {
+    Plotly.newPlot(id, [{
+        x: d.labels,
+        y: values,
+        type: "bar",
+        text: values,
+        textposition: "auto"
+    }], {...layout, title: title}, {responsive: true});
+}
+
+makeChart("recency", "Average Recency", d.recency);
+makeChart("frequency", "Average Frequency", d.frequency);
+makeChart("monetary", "Average Monetary", d.monetary);
+
+const grid = GridStack.init({
+    cellHeight: 110,
+    margin: 10,
+    float: true,
+    resizable: {handles: "all"}
+});
+
+window.addEventListener("resize", () => {
+    ["donut", "bar", "recency", "frequency", "monetary"].forEach(id => {
+        Plotly.Plots.resize(id);
+    });
+});
+</script>
+
+</body>
+</html>
